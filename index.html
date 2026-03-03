@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShyftOff × Ellipsis Connect — Case Study</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0e0e0e;
+    --cream: #f0fafa;
+    --warm-white: #f5fafa;
+    --accent: #3aafa9;
+    --accent-light: #5ecfca;
+    --muted: #7a9a98;
+    --border: #c4dede;
+    --card-bg: #ffffff;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--warm-white);
+    color: var(--ink);
+    font-family: 'Instrument Sans', sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ─── GRAIN OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.6;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 3rem 4rem 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+  }
+
+  .header-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent-light);
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .header-eyebrow::before {
+    content: '';
+    display: block;
+    width: 2rem;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .header-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: end;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 5vw, 4.5rem);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent-light);
+  }
+
+  .header-sub {
+    font-size: 1rem;
+    color: #a09890;
+    max-width: 38ch;
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+  }
+
+  .header-meta {
+    display: flex;
+    gap: 2rem;
+    padding: 2rem 0;
+    border-top: 1px solid #2a2a2a;
+  }
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .meta-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .meta-value {
+    font-size: 0.9rem;
+    color: var(--cream);
+    font-weight: 500;
+  }
+
+  /* BIG NUMBER VISUAL */
+  .header-visual {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding-bottom: 3rem;
+    gap: 1.5rem;
+  }
+
+  .big-stat {
+    text-align: right;
+  }
+
+  .big-stat .num {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(5rem, 10vw, 8rem);
+    font-weight: 900;
+    line-height: 0.9;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(58, 175, 169, 0.5);
+    letter-spacing: -0.04em;
+  }
+
+  .big-stat .label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 0.3rem;
+  }
+
+  /* ─── MAIN CONTENT ─── */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 4rem;
+  }
+
+  /* ─── SNAPSHOT STRIP ─── */
+  .snapshot {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    border: 1px solid var(--border);
+    border-top: none;
+    background: var(--ink);
+    margin: 0 -4rem;
+    padding: 0 4rem;
+  }
+
+  .snap-item {
+    padding: 2rem 1.5rem;
+    border-right: 1px solid #2a2a2a;
+    position: relative;
+  }
+
+  .snap-item:last-child { border-right: none; }
+
+  .snap-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--cream);
+    line-height: 1;
+    margin-bottom: 0.4rem;
+  }
+
+  .snap-num span {
+    color: var(--accent);
+  }
+
+  .snap-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #706860;
+    line-height: 1.4;
+  }
+
+  /* ─── SECTION HEADINGS ─── */
+  section {
+    padding: 5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  section:last-of-type { border-bottom: none; }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    max-width: 3rem;
+  }
+
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+  }
+
+  h2 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+
+  p {
+    font-size: 1rem;
+    color: #3a3530;
+    line-height: 1.75;
+    max-width: 65ch;
+  }
+
+  /* ─── CONTEXT SECTION ─── */
+  .context-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 5rem;
+    align-items: start;
+  }
+
+  .context-challenges {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .challenge-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .challenge-item:first-child { border-top: 1px solid var(--border); }
+
+  .challenge-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    margin-top: 0.55rem;
+    flex-shrink: 0;
+  }
+
+  .challenge-text {
+    font-size: 0.95rem;
+    color: #3a3530;
+    line-height: 1.6;
+  }
+
+  /* ─── QUOTE ─── */
+  blockquote {
+    position: relative;
+    padding: 2rem 2.5rem;
+    background: #eaf6f6;
+    border-left: 3px solid var(--accent);
+    margin: 2rem 0;
+  }
+
+  blockquote::before {
+    content: '\201C';
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem;
+    color: var(--accent);
+    opacity: 0.25;
+    position: absolute;
+    top: -0.5rem;
+    left: 1.5rem;
+    line-height: 1;
+  }
+
+  blockquote p {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--ink);
+    line-height: 1.65;
+    max-width: none;
+  }
+
+  .quote-attr {
+    margin-top: 1rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ─── PILLARS ─── */
+  .pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+    border: 1px solid var(--border);
+    margin-top: 3rem;
+  }
+
+  .pillar {
+    padding: 2rem 1.5rem;
+    border-right: 1px solid var(--border);
+    position: relative;
+    transition: background 0.2s;
+  }
+
+  .pillar:last-child { border-right: none; }
+
+  .pillar:hover { background: var(--cream); }
+
+  .pillar-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .pillar h3 {
+    font-size: 0.95rem;
+    font-family: 'Instrument Sans', sans-serif;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    line-height: 1.3;
+  }
+
+  .pillar p {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: none;
+  }
+
+  /* ─── ROLES ─── */
+  .roles-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0;
+    border: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+
+  .role-item {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+  }
+
+  .role-item:nth-child(2n) { border-right: none; }
+  .role-item:nth-last-child(-n+2) { border-bottom: none; }
+
+  .role-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .role-icon svg { width: 16px; height: 16px; stroke: var(--cream); fill: none; stroke-width: 1.5; }
+
+  .role-name {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--ink);
+  }
+
+  .role-type {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 0.1rem;
+  }
+
+  /* ─── OUTCOMES ─── */
+  .outcomes-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    margin-top: 3rem;
+  }
+
+  .outcome-card {
+    padding: 2.5rem;
+    background: var(--ink);
+    color: var(--cream);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .outcome-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+    background: var(--accent);
+  }
+
+  .outcome-card h3 {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+    font-weight: 400;
+  }
+
+  .outcome-stat {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.5rem;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--cream);
+    letter-spacing: -0.03em;
+  }
+
+  .outcome-stat .accent { color: var(--accent); }
+
+  .outcome-desc {
+    font-size: 0.85rem;
+    color: #706860;
+    margin-top: 0.75rem;
+    line-height: 1.6;
+    max-width: none;
+  }
+
+  .outcome-quotes {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .mini-quote {
+    padding: 1.5rem;
+    background: #eaf6f6;
+    border-left: 2px solid var(--accent);
+  }
+
+  .mini-quote p {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 0.95rem;
+    color: var(--ink);
+    line-height: 1.6;
+    max-width: none;
+  }
+
+  .mini-quote .attr {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 0.75rem;
+  }
+
+  /* ─── TRANSFORMATION ─── */
+  .transform-wrap {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    margin-top: 3rem;
+    padding: 3rem;
+    background: #eaf6f6;
+    border: 1px solid var(--border);
+  }
+
+  .transform-col {
+    flex: 1;
+  }
+
+  .transform-col h4 {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+  }
+
+  .transform-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .transform-list li {
+    font-size: 0.92rem;
+    color: var(--ink);
+    padding-left: 1rem;
+    position: relative;
+    line-height: 1.5;
+  }
+
+  .transform-col.before .transform-list li::before {
+    content: '×';
+    position: absolute;
+    left: 0;
+    color: #7abcbc;
+  }
+
+  .transform-col.after .transform-list li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+  }
+
+  .transform-arrow {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    color: var(--accent);
+    opacity: 0.5;
+    flex-shrink: 0;
+  }
+
+  /* ─── CAPITAL EFFICIENCY ─── */
+  .capital-visual {
+    margin-top: 3rem;
+    padding: 3rem;
+    background: var(--ink);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .cap-side { color: var(--cream); }
+
+  .cap-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #706860;
+    margin-bottom: 0.5rem;
+  }
+
+  .cap-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem;
+    font-weight: 900;
+    color: var(--cream);
+    line-height: 1;
+  }
+
+  .cap-sub {
+    font-size: 0.8rem;
+    color: #706860;
+    margin-top: 0.5rem;
+    line-height: 1.5;
+  }
+
+  .cap-divider {
+    text-align: center;
+    color: var(--accent);
+    font-size: 2rem;
+    font-family: 'Playfair Display', serif;
+  }
+
+  .cap-highlight {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.5rem;
+    font-weight: 900;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  /* ─── FOOTER / ABOUT ─── */
+  footer {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 4rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: start;
+  }
+
+  .footer-brand h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--cream);
+    margin-bottom: 0.25rem;
+  }
+
+  .footer-brand .tagline {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-light);
+    margin-bottom: 1.5rem;
+  }
+
+  .footer-brand p {
+    font-size: 0.92rem;
+    color: #706860;
+    line-height: 1.75;
+    max-width: 45ch;
+  }
+
+  .footer-focus h4 {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #555;
+    margin-bottom: 1.25rem;
+  }
+
+  .focus-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tag {
+    padding: 0.4rem 0.85rem;
+    border: 1px solid #2a2a2a;
+    font-size: 0.75rem;
+    color: #706860;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+
+  .tag.accent-tag {
+    border-color: var(--accent);
+    color: var(--accent-light);
+  }
+
+  .footer-bottom {
+    background: #080808;
+    padding: 1.5rem 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #1a1a1a;
+  }
+
+  .footer-bottom span {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #444;
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-up {
+    animation: fadeUp 0.7s ease forwards;
+    opacity: 0;
+  }
+
+  .delay-1 { animation-delay: 0.1s; }
+  .delay-2 { animation-delay: 0.25s; }
+  .delay-3 { animation-delay: 0.4s; }
+  .delay-4 { animation-delay: 0.55s; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    header { padding: 2rem; }
+    main { padding: 0 2rem; }
+    .header-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .header-visual { display: none; }
+    .snapshot { grid-template-columns: repeat(3, 1fr); padding: 0 2rem; margin: 0 -2rem; }
+    .snap-item:nth-child(3) { border-right: none; }
+    .context-grid { grid-template-columns: 1fr; }
+    .pillars-grid { grid-template-columns: 1fr 1fr; }
+    .pillar:nth-child(2) { border-right: none; }
+    .outcomes-layout { grid-template-columns: 1fr; }
+    .capital-visual { grid-template-columns: 1fr; }
+    .cap-divider { display: none; }
+    footer { grid-template-columns: 1fr; padding: 2rem; gap: 2rem; }
+    .footer-bottom { padding: 1rem 2rem; flex-direction: column; gap: 0.5rem; text-align: center; }
+    .transform-wrap { flex-direction: column; padding: 2rem; }
+    .transform-arrow { transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-eyebrow fade-up">Case Study · Ellipsis Connect</div>
+  <div class="header-grid">
+    <div>
+      <h1 class="fade-up delay-1">Building <em>Scalable</em> Talent Infrastructure</h1>
+      <p class="header-sub fade-up delay-2">A strategic talent partnership that transformed hiring from a reactive bottleneck into a disciplined, capital-efficient growth engine for a Florida Funders–backed startup.</p>
+      <div class="header-meta fade-up delay-3">
+        <div class="meta-item">
+          <span class="meta-label">Company</span>
+          <span class="meta-value">ShyftOff</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Stage</span>
+          <span class="meta-value">Post-Raise</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Location</span>
+          <span class="meta-value">Tampa, FL</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Backer</span>
+          <span class="meta-value">Florida Funders</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-visual fade-up delay-4">
+      <div class="big-stat">
+        <div class="num">$180K</div>
+        <div class="label">Recruiting Fees Avoided</div>
+      </div>
+      <div class="big-stat">
+        <div class="num">15→25</div>
+        <div class="label">Headcount Growth</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- SNAPSHOT STRIP -->
+<div class="snapshot">
+  <div class="snap-item">
+    <div class="snap-num">15<span>→</span>25</div>
+    <div class="snap-label">Headcount Growth</div>
+  </div>
+  <div class="snap-item">
+    <div class="snap-num">15</div>
+    <div class="snap-label">Total Hires Supported</div>
+  </div>
+  <div class="snap-item">
+    <div class="snap-num">9</div>
+    <div class="snap-label">Direct Placements</div>
+  </div>
+  <div class="snap-item">
+    <div class="snap-num">~<span>$110K</span></div>
+    <div class="snap-label">Avg. Salary Band</div>
+  </div>
+  <div class="snap-item">
+    <div class="snap-num"><span>$</span>180K</div>
+    <div class="snap-label">Fees Avoided</div>
+  </div>
+</div>
+
+<main>
+
+  <!-- CONTEXT -->
+  <section>
+    <div class="section-label">01 · Context</div>
+    <div class="context-grid">
+      <div>
+        <h2>A Critical <em>Inflection Point</em></h2>
+        <p style="margin-bottom: 1.5rem;">Following its first institutional raise, ShyftOff entered a growth phase that demanded expanded operational, engineering, and revenue capacity. With 15 employees and founder-led hiring, the company faced a familiar early-stage constraint: recruiting was consuming leadership bandwidth without producing consistent results.</p>
+        <blockquote>
+          <p>We've worked with lots of recruiters and posted our own jobs — and you get flooded with candidates. Then you're left doing a lot of work to figure out who this person is and if you want to progress them. It's a full-time job.</p>
+          <div class="quote-attr">— Trevor Clark, Founder & CEO, ShyftOff</div>
+        </blockquote>
+      </div>
+      <div>
+        <h3 style="font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); margin-bottom: 1rem; font-weight: 400;">At Engagement Outset</h3>
+        <div class="context-challenges">
+          <div class="challenge-item">
+            <div class="challenge-dot"></div>
+            <div class="challenge-text">Hiring was founder-led and unstructured</div>
+          </div>
+          <div class="challenge-item">
+            <div class="challenge-dot"></div>
+            <div class="challenge-text">Roles remained open for months</div>
+          </div>
+          <div class="challenge-item">
+            <div class="challenge-dot"></div>
+            <div class="challenge-text">ATS was underutilized</div>
+          </div>
+          <div class="challenge-item">
+            <div class="challenge-dot"></div>
+            <div class="challenge-text">Leadership bandwidth consumed by screening</div>
+          </div>
+          <div class="challenge-item">
+            <div class="challenge-dot"></div>
+            <div class="challenge-text">No structured evaluation criteria</div>
+          </div>
+          <div class="challenge-item">
+            <div class="challenge-dot"></div>
+            <div class="challenge-text">High dependency on contingent recruiting agencies</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APPROACH -->
+  <section>
+    <div class="section-label">02 · Engagement Model</div>
+    <h2>Five Structural <em>Upgrades</em></h2>
+    <p>Rather than transactional recruiting, the engagement embedded directly with leadership as a strategic Talent Acquisition Partner — prioritizing alignment, rigor, and signal quality over volume.</p>
+
+    <div class="pillars-grid">
+      <div class="pillar">
+        <span class="pillar-num">01</span>
+        <h3>Talent Infrastructure</h3>
+        <p>Activated and optimized the ATS, built structured pipeline workflows, established consistent evaluation criteria, and increased visibility across hiring stages.</p>
+      </div>
+      <div class="pillar">
+        <span class="pillar-num">02</span>
+        <h3>Interview Standardization</h3>
+        <p>Introduced structured scorecards, reduced subjective bias, and clarified success profiles for each role to improve cross-functional decision-making.</p>
+      </div>
+      <div class="pillar">
+        <span class="pillar-num">03</span>
+        <h3>Cultural Integration</h3>
+        <p>Core Value Assessment embedded into the process alongside aptitude testing — making hiring decisions both structured and values-driven.</p>
+      </div>
+      <div class="pillar">
+        <span class="pillar-num">04</span>
+        <h3>Operator Execution</h3>
+        <p>Directly placed key roles tied to operational throughput, product velocity, and revenue execution across engineering, operations, and revenue functions.</p>
+      </div>
+      <div class="pillar">
+        <span class="pillar-num">05</span>
+        <h3>Capital Efficiency</h3>
+        <p>Reduced dependency on high-cost contingent agencies, preserving six figures in capital for reinvestment in product and growth.</p>
+      </div>
+    </div>
+
+    <div style="margin-top: 3rem;">
+      <h3 style="margin-bottom: 1.5rem;">Key Roles Filled</h3>
+      <div class="roles-list">
+        <div class="role-item">
+          <div class="role-icon">
+            <svg viewBox="0 0 24 24"><path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 3H8a2 2 0 00-2 2v2h12V5a2 2 0 00-2-2z"/></svg>
+          </div>
+          <div>
+            <div class="role-name">Operations Manager</div>
+            <div class="role-type">Operations</div>
+          </div>
+        </div>
+        <div class="role-item">
+          <div class="role-icon">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          </div>
+          <div>
+            <div class="role-name">Director of Operations</div>
+            <div class="role-type">Leadership</div>
+          </div>
+        </div>
+        <div class="role-item">
+          <div class="role-icon">
+            <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </div>
+          <div>
+            <div class="role-name">Full Stack Engineer</div>
+            <div class="role-type">Engineering</div>
+          </div>
+        </div>
+        <div class="role-item">
+          <div class="role-icon">
+            <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </div>
+          <div>
+            <div class="role-name">Business Development Representative</div>
+            <div class="role-type">Revenue</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OUTCOMES -->
+  <section>
+    <div class="section-label">03 · Outcomes</div>
+    <h2>Results That <em>Moved the Business</em></h2>
+
+    <div class="outcomes-layout">
+      <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        <div class="outcome-card">
+          <h3>Headcount Growth</h3>
+          <div class="outcome-stat">15<span class="accent">→</span>25</div>
+          <div class="outcome-desc">10 net new employees over 12 months, with 15 total hires supported and 9 placed directly.</div>
+        </div>
+        <div class="outcome-card">
+          <h3>Hiring Velocity</h3>
+          <div class="outcome-stat">Months<span class="accent">→</span>Days</div>
+          <div class="outcome-desc">Time-to-fill compressed from months to weeks. Urgent roles closed in days when the business required it.</div>
+        </div>
+      </div>
+      <div class="outcome-quotes">
+        <div class="mini-quote">
+          <p>Jamal has completely shifted our recruiting — taking that all off of my plate and my team's plate. When Jamal brings us a candidate, it's someone we really want to talk to. For us, it's night and day.</p>
+          <div class="attr">— Trevor Clark, Founder & CEO, ShyftOff</div>
+        </div>
+        <div class="mini-quote">
+          <p>Now I have more amazing candidates I get to talk to because Jamal is doing the work of bringing a curated list to us. I'm able to recruit really amazing talent ready to be part of a high-growth startup.</p>
+          <div class="attr">— Trevor Clark, Founder & CEO, ShyftOff</div>
+        </div>
+        <div style="padding: 1.5rem; border: 1px solid var(--border);">
+          <div style="font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.5rem;">Partnership Philosophy</div>
+          <p style="font-size: 0.88rem; color: #3a3530; line-height: 1.65; max-width: none;">"The more we can get that intimate partnership, the more likely we're going to find the right people." — the alignment-first model that made this work.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAPITAL -->
+  <section>
+    <div class="section-label">04 · Capital Efficiency</div>
+    <h2><em>$180,000</em> Preserved for Growth</h2>
+    <p>For an early-stage venture-backed company, every dollar of runway matters. Embedded talent strategy eliminates the compounding cost of contingent agency fees.</p>
+
+    <div class="capital-visual">
+      <div class="cap-side">
+        <div class="cap-label">Standard Agency Model</div>
+        <div class="cap-num">$20K</div>
+        <div class="cap-sub">Per hire at 20% contingent fee on $110K average salary</div>
+      </div>
+      <div class="cap-divider">×</div>
+      <div class="cap-side">
+        <div class="cap-label">9 Direct Placements</div>
+        <div class="cap-num" style="color: var(--accent);">= $180K</div>
+        <div class="cap-sub">In avoided fees — reinvested into product, ops, and growth</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRANSFORMATION -->
+  <section>
+    <div class="section-label">05 · Strategic Impact</div>
+    <h2>From Reactive to <em>Repeatable</em></h2>
+    <p>Beyond headcount growth, the engagement produced durable structural change — shifting the company's operating posture on talent from a liability to a growth lever.</p>
+
+    <div class="transform-wrap">
+      <div class="transform-col before">
+        <h4>Before</h4>
+        <ul class="transform-list">
+          <li>Founder-driven, ad hoc hiring</li>
+          <li>High candidate volume, low signal</li>
+          <li>Months to fill key roles</li>
+          <li>No structured evaluation</li>
+          <li>High agency dependency</li>
+          <li>Leadership time lost to screening</li>
+        </ul>
+      </div>
+      <div class="transform-arrow">→</div>
+      <div class="transform-col after">
+        <h4>After</h4>
+        <ul class="transform-list">
+          <li>Repeatable, scalable talent system</li>
+          <li>Curated candidates, high conversion</li>
+          <li>Weeks to fill, days when urgent</li>
+          <li>Scorecards + cultural alignment</li>
+          <li>Reduced agency dependency</li>
+          <li>Leadership focused on growth</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- FOOTER / ABOUT -->
+<footer>
+  <div class="footer-brand">
+    <h3>Jamal Allen</h3>
+    <div class="tagline">Ellipsis Connect · Strategic Talent Partner</div>
+    <p>Jamal partners with Seed and Series A startups to build scalable hiring infrastructure during early growth inflection points. Based in Tampa, he works closely with venture-backed companies across Florida's growing startup ecosystem.</p>
+  </div>
+  <div class="footer-focus">
+    <h4>Areas of Focus</h4>
+    <div class="focus-tags">
+      <span class="tag accent-tag">Engineering</span>
+      <span class="tag accent-tag">Product</span>
+      <span class="tag accent-tag">Operations Leadership</span>
+      <span class="tag">Seed & Series A</span>
+      <span class="tag">Talent Infrastructure</span>
+      <span class="tag">Florida Ecosystem</span>
+      <span class="tag">Capital-Efficient Hiring</span>
+      <span class="tag">Cultural Alignment</span>
+    </div>
+  </div>
+</footer>
+<div class="footer-bottom">
+  <span>Ellipsis Connect · Jamal Allen</span>
+  <span>Strategic Talent Partnership · ShyftOff Case Study</span>
+  <span>Tampa, Florida</span>
+</div>
+
+</body>
+</html>
